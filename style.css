@@ -1,0 +1,393 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1b2028;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #eef3fa;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ui-panel {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 315px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    background: rgba(16, 20, 28, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    z-index: 90;
+}
+
+.ui-panel::-webkit-scrollbar {
+    width: 4px;
+}
+
+.ui-panel::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+}
+
+.ui-panel h1, .ui-panel h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #ffffff;
+}
+
+.author-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #4da3ff;
+    background: rgba(0, 138, 201, 0.14);
+    border: 1px solid rgba(77, 163, 255, 0.28);
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin-bottom: 10px;
+}
+
+.control-group {
+    margin-bottom: 14px;
+}
+
+.control-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #97a6bd;
+    margin-bottom: 7px;
+}
+
+.btn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.wheel-btn, .toggle-btn, .color-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e4ebf5;
+    border-radius: 10px;
+    padding: 7px 4px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: center;
+    min-width: 0;
+}
+
+.wheel-btn:hover, .toggle-btn:hover, .color-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.wheel-btn.active, .toggle-btn.active, .color-btn.active {
+    background: rgba(0, 138, 201, 0.26);
+    border-color: #2ca3e6;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 138, 201, 0.3);
+}
+
+.toggle-btn {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    font-size: 12px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #008ac9;
+    cursor: pointer;
+}
+
+/* === СТИЛЬНЫЙ ЛОАДЕР BMW M + АВТОРСТВО === */
+#loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 35%, #1c2433 0%, #0b0e14 70%, #07090d 100%);
+    padding: 20px;
+}
+
+#loader::before {
+    content: "BMW X3 • E83 LCI\A by BUSINESSMENOVICH";
+    white-space: pre-line;
+    text-align: center;
+    display: block;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    line-height: 1.5;
+    color: #ffffff;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    text-shadow: 0 4px 20px rgba(0, 138, 201, 0.45);
+}
+
+#loader::after {
+    content: "";
+    order: -1;
+    width: 120px;
+    height: 4px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    background: linear-gradient(90deg, #008ac9 0% 33.3%, #1b3687 33.3% 66.6%, #e31c25 66.6% 100%);
+    box-shadow: 0 0 16px rgba(0, 138, 201, 0.5);
+}
+
+#loader-text {
+    color: #9fb0c7;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    max-width: 360px;
+    margin-bottom: 18px;
+}
+
+#loader-text b {
+    color: #ffffff;
+}
+
+#loader-bar-wrap {
+    width: 280px;
+    max-width: 82vw;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+#loader-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #008ac9, #4da3ff);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+}
+
+#file-picker-btn {
+    background: linear-gradient(135deg, #008ac9 0%, #005fa3 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    padding: 13px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    box-shadow: 0 8px 25px rgba(0, 138, 201, 0.4);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#file-picker-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(0, 138, 201, 0.55);
+}
+
+/* === ЗАСТАВКА ПОВОРОТА ЭКРАНА ДЛЯ ТЕЛЕФОНОВ === */
+#rotate-overlay {
+    display: none;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+    #rotate-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at 50% 40%, #1c2433 0%, #0a0d12 75%);
+        padding: 28px;
+        text-align: center;
+    }
+
+    #rotate-overlay .m-stripe {
+        width: 110px;
+        height: 4px;
+        border-radius: 4px;
+        margin-bottom: 22px;
+        background: linear-gradient(90deg, #008ac9 0% 33.3%, #1b3687 33.3% 66.6%, #e31c25 66.6% 100%);
+    }
+
+    #rotate-overlay .phone-icon {
+        width: 48px;
+        height: 82px;
+        border: 3px solid #4da3ff;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        position: relative;
+        animation: rotatePhoneAnim 2s ease-in-out infinite;
+        box-shadow: 0 0 24px rgba(77, 163, 255, 0.35);
+    }
+
+    #rotate-overlay .phone-icon::after {
+        content: "";
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 14px;
+        height: 3px;
+        background: #4da3ff;
+        border-radius: 2px;
+    }
+
+    #rotate-overlay h3 {
+        font-size: 19px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+
+    #rotate-overlay p {
+        font-size: 14px;
+        color: #9fb0c7;
+        max-width: 280px;
+        line-height: 1.45;
+    }
+}
+
+@keyframes rotatePhoneAnim {
+    0%, 20% { transform: rotate(0deg); }
+    50%, 80% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+}
+
+/* === ГОРИЗОНТАЛЬНЫЙ МОБИЛЬНЫЙ РЕЖИМ (LANDSCAPE) === */
+#mobile-ui-toggle, #mobile-cam-bar {
+    display: none;
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+    html, body {
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .hint, .controls-hint, #hint, [class*="hint"] {
+        display: none !important;
+    }
+
+    #mobile-cam-bar {
+        display: flex;
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        z-index: 95;
+        gap: 6px;
+    }
+
+    .cam-preset-btn {
+        background: rgba(16, 20, 28, 0.85);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #dbe6f5;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .cam-preset-btn.active {
+        background: rgba(0, 138, 201, 0.35);
+        border-color: #2ca3e6;
+        color: #ffffff;
+    }
+
+    #mobile-ui-toggle {
+        display: flex;
+        align-items: center;
+        position: fixed;
+        top: 10px;
+        right: 12px;
+        z-index: 95;
+        background: rgba(16, 20, 28, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .ui-panel {
+        top: 44px;
+        right: 12px;
+        width: 280px;
+        max-height: calc(100vh - 56px);
+        padding: 11px;
+        border-radius: 14px;
+        touch-action: pan-y;
+        z-index: 90;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .ui-panel.mobile-collapsed {
+        transform: translateX(110%);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .ui-panel h1, .ui-panel h2 {
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .control-group {
+        margin-bottom: 10px;
+    }
+
+    .wheel-btn, .toggle-btn {
+        padding: 5px 2px;
+        font-size: 10px;
+    }
+
+    .lci-color-btn span:nth-child(2) {
+        font-size: 8px !important;
+    }
+}

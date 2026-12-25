@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMW X3 E83 — 3D Конфигуратор</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loader" style="position:fixed;inset:0;background:#14171d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;font-size:16px;text-align:center;padding:20px;">
+    <div id="loader-text">Загрузка 3D-движка...</div>
+    <div id="loader-bar-wrap" style="width:260px;height:6px;background:#232830;border-radius:4px;margin-top:12px;overflow:hidden;">
+        <div id="loader-bar" style="width:15%;height:100%;background:#0066b1;transition:width 0.2s;"></div>
+    </div>
+    <label id="file-picker-btn" style="display:none;margin-top:18px;padding:12px 22px;background:#0066b1;color:#fff;border-radius:8px;cursor:pointer;font-weight:600;box-shadow:0 4px 15px rgba(0,102,177,0.4);">
+        Выбрать файл bmw_x3.glb
+        <input type="file" id="glb-input" accept=".glb" style="display:none;">
+    </label>
+</div>
+
+<div class="ui-panel">
+    <div class="header">
+        <div class="m-stripes">
+            <span class="m-blue"></span>
+            <span class="m-darkblue"></span>
+            <span class="m-red"></span>
+        </div>
+        <div class="title">
+            <h1>BMW X3 E83 (3.0d)</h1>
+            <p id="color-label">Black Sapphire Metallic (475)</p>
+        </div>
+    </div>
+
+    <div class="control-group">
+        <label>Цвет кузова BMW</label>
+        <div class="btn-grid">
+            <button class="color-btn active" data-color="#0e131a" data-name="Black Sapphire (475)">Чёрный<br><small>Sapphire</small></button>
+            <button class="color-btn" data-color="#8b95a1" data-name="Silbergrau Metallic (A08)">Серый<br><small>Silver</small></button>
+            <button class="color-btn" data-color="#1b3b6f" data-name="Mystic Blue (A07)">Синий<br><small>Mystic</small></button>
+        </div>
+    </div>
+
+    <div class="control-group">
+        <label>Оптика и подсветка</label>
+        <button id="btn-lights" class="toggle-btn active">
+            <span>Ангельские глазки + Габариты</span>
+            <span id="lights-status">ВКЛ</span>
+        </button>
+    </div>
+
+    <div class="control-group">
+        <label>Клиренс (Подвеска)</label>
+        <div class="slider-row">
+            <input type="range" id="height-slider" min="-45" max="30" step="1" value="0">
+            <span class="val-badge" id="height-val">Сток</span>
+        </div>
+    </div>
+
+    <div class="control-group" style="margin-bottom: 0;">
+        <button id="btn-spin" class="toggle-btn">
+            <span>Вращение на подиуме</span>
+            <span id="spin-status">ВЫКЛ</span>
+        </button>
+    </div>
+</div>
+
+<div class="hint">ЛКМ — вращать • ПКМ — сдвиг • Колёсико — зум</div>
+
+<script>
+    const base = 'https:/' + '/cdn.jsdelivr.net/npm/three@0.128.0';
+    const scripts = [
+        base + '/build/three.min.js',
+        base + '/examples/js/controls/OrbitControls.js',
+        base + '/examples/js/loaders/GLTFLoader.js',
+        'app.js'
+    ];
+    function loadNext(i) {
+        if (i >= scripts.length) return;
+        const s = document.createElement('script');
+        s.src = scripts[i];
+        s.onload = () => loadNext(i + 1);
+        s.onerror = () => {
+            document.getElementById('loader-text').innerHTML = 'Нет интернета для загрузки 3D-движка.<br><small>Проверь подключение к сети и обнови страницу (F5)</small>';
+        };
+        document.body.appendChild(s);
+    }
+    loadNext(0);
+</script>
+</body>
+</html>
