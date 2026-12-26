@@ -1315,7 +1315,7 @@ animate();
     checkMobileLandscape();
 })();
 // === ТРЕКЕР ПОСЕЩЕНИЙ (GOOGLE SHEETS + ГЕО + СЕССИЯ) ===
-(async function trackVisit() {
+(function trackVisit() {
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxT_UeCKbr85fUI45H4Mvcyslo9kHxTohX8QmblYATT40uK0Yezs0uSbw6Cc--6RL8m/exec";
 
     const sessionId = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
@@ -1325,23 +1325,34 @@ animate();
     const deviceInfo = `${isMobile ? "Mobile" : "Desktop"} (${window.innerWidth}x${window.innerHeight})`;
     const ref = document.referrer ? document.referrer : "Прямой заход";
 
-    // Каскадное определение страны и города
-    let locationInfo = "Не определено";
-    try {
-        const res1 = await fetch("https://geojs.io");
-        const data1 = await res1.json();
-        if (data1 && data1.country) {
-            locationInfo = data1.city ? `${data1.country}, ${data1.city}` : data1.country;
-        }
-    } catch (e) {
-        try {
-            const res2 = await fetch("https://ipapi.co");
-            const data2 = await res2.json();
-            if (data2 && data2.country_name) {
-                locationInfo = data2.city ? `${data2.country_name}, ${data2.city}` : data2.country_name;
-            }
-        } catch (e2) {}
-    }
+    // Мгновенное определение страны и города по часовому поясу браузера
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const tzMap = {
+        "Europe/Moscow": "Россия, Москва",
+        "Europe/Samara": "Россия, Самара",
+        "Asia/Yekaterinburg": "Россия, Екатеринбург",
+        "Asia/Omsk": "Россия, Омск",
+        "Asia/Novosibirsk": "Россия, Новосибирск",
+        "Asia/Krasnoyarsk": "Россия, Красноярск",
+        "Asia/Irkutsk": "Россия, Иркутск",
+        "Asia/Vladivostok": "Россия, Владивосток",
+        "Europe/Kaliningrad": "Россия, Калининград",
+        "Europe/Minsk": "Беларусь, Минск",
+        "Asia/Almaty": "Казахстан, Алматы",
+        "Asia/Qyzylorda": "Казахстан",
+        "Europe/Kiev": "Украина",
+        "Europe/Kyiv": "Украина",
+        "Europe/Oslo": "Норвегия, Осло",
+        "Europe/Berlin": "Германия, Берлин",
+        "Europe/Warsaw": "Польша, Варшава",
+        "Europe/Riga": "Латвия, Рига",
+        "Europe/Tallinn": "Эстония, Таллин",
+        "Europe/Vilnius": "Литва, Вильнюс",
+        "Asia/Tashkent": "Узбекистан, Ташкент",
+        "Asia/Tbilisi": "Грузия, Тбилиси",
+        "Asia/Yerevan": "Армения, Ереван"
+    };
+    const locationInfo = tzMap[tz] || (tz ? tz : "Не определено");
 
     // 1. Записываем каждый новый вход
     fetch(WEB_APP_URL, {
@@ -1384,4 +1395,5 @@ animate();
     });
     window.addEventListener("pagehide", sendDuration);
 })();
+
 
