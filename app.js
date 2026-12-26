@@ -1318,10 +1318,6 @@ animate();
 (async function trackVisit() {
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxT_UeCKbr85fUI45H4Mvcyslo9kHxTohX8QmblYATT40uK0Yezs0uSbw6Cc--6RL8m/exec";
 
-    // Защита от повторного срабатывания при F5
-    if (sessionStorage.getItem("x3_visit_logged")) return;
-    sessionStorage.setItem("x3_visit_logged", "1");
-
     const sessionId = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
     const startTime = Date.now();
 
@@ -1329,17 +1325,25 @@ animate();
     const deviceInfo = `${isMobile ? "Mobile" : "Desktop"} (${window.innerWidth}x${window.innerHeight})`;
     const ref = document.referrer ? document.referrer : "Прямой заход";
 
-    // Определяем страну и город по IP (бесплатный API без ключа)
+    // Каскадное определение страны и города
     let locationInfo = "Не определено";
     try {
-        const geoRes = await fetch("https://ipwho.is");
-        const geoData = await geoRes.json();
-        if (geoData && geoData.success) {
-            locationInfo = `${geoData.country}, ${geoData.city}`;
+        const res1 = await fetch("https://geojs.io");
+        const data1 = await res1.json();
+        if (data1 && data1.country) {
+            locationInfo = data1.city ? `${data1.country}, ${data1.city}` : data1.country;
         }
-    } catch (e) {}
+    } catch (e) {
+        try {
+            const res2 = await fetch("https://ipapi.co");
+            const data2 = await res2.json();
+            if (data2 && data2.country_name) {
+                locationInfo = data2.city ? `${data2.country_name}, ${data2.city}` : data2.country_name;
+            }
+        } catch (e2) {}
+    }
 
-    // 1. Отправляем первичные данные о входе
+    // 1. Записываем каждый новый вход
     fetch(WEB_APP_URL, {
         method: "POST",
         mode: "no-cors",
@@ -1353,14 +1357,11 @@ animate();
         })
     }).catch(() => {});
 
-    // 2. Считаем время на сайте и обновляем строку при закрытии или сворачивании вкладки
-    let durationSent = false;
+    // 2. Обновляем общее время сессии при сворачивании или закрытии вкладки
     function sendDuration() {
-        if (durationSent) return;
         const seconds = Math.round((Date.now() - startTime) / 1000);
         if (seconds < 2) return;
 
-        durationSent = true;
         const mins = Math.floor(seconds / 60);
         const secs = seconds % 60;
         const formattedTime = mins > 0 ? `${mins} мин ${secs} сек` : `${secs} сек`;
@@ -1371,7 +1372,6 @@ animate();
             duration: formattedTime
         });
 
-        // sendBeacon гарантированно отправляет запрос даже в момент закрытия вкладки
         if (navigator.sendBeacon) {
             navigator.sendBeacon(WEB_APP_URL, payload);
         } else {
