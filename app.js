@@ -1314,3 +1314,74 @@ animate();
     window.addEventListener('orientationchange', () => setTimeout(checkMobileLandscape, 150));
     checkMobileLandscape();
 })();
+// === ТРЕКЕР ПОСЕЩЕНИЙ (GOOGLE SHEETS + ГЕО + СЕССИЯ) ===
+(async function trackVisit() {
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxT_UeCKbr85fUI45H4Mvcyslo9kHxTohX8QmblYATT40uK0Yezs0uSbw6Cc--6RL8m/exec";
+
+    // Защита от повторного срабатывания при F5
+    if (sessionStorage.getItem("x3_visit_logged")) return;
+    sessionStorage.setItem("x3_visit_logged", "1");
+
+    const sessionId = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    const startTime = Date.now();
+
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const deviceInfo = `${isMobile ? "Mobile" : "Desktop"} (${window.innerWidth}x${window.innerHeight})`;
+    const ref = document.referrer ? document.referrer : "Прямой заход";
+
+    // Определяем страну и город по IP (бесплатный API без ключа)
+    let locationInfo = "Не определено";
+    try {
+        const geoRes = await fetch("https://ipwho.is");
+        const geoData = await geoRes.json();
+        if (geoData && geoData.success) {
+            locationInfo = `${geoData.country}, ${geoData.city}`;
+        }
+    } catch (e) {}
+
+    // 1. Отправляем первичные данные о входе
+    fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+            action: "new_visit",
+            sessionId: sessionId,
+            device: deviceInfo,
+            referrer: ref,
+            location: locationInfo
+        })
+    }).catch(() => {});
+
+    // 2. Считаем время на сайте и обновляем строку при закрытии или сворачивании вкладки
+    let durationSent = false;
+    function sendDuration() {
+        if (durationSent) return;
+        const seconds = Math.round((Date.now() - startTime) / 1000);
+        if (seconds < 2) return;
+
+        durationSent = true;
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        const formattedTime = mins > 0 ? `${mins} мин ${secs} сек` : `${secs} сек`;
+
+        const payload = JSON.stringify({
+            action: "update_duration",
+            sessionId: sessionId,
+            duration: formattedTime
+        });
+
+        // sendBeacon гарантированно отправляет запрос даже в момент закрытия вкладки
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(WEB_APP_URL, payload);
+        } else {
+            fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", body: payload, keepalive: true }).catch(() => {});
+        }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") sendDuration();
+    });
+    window.addEventListener("pagehide", sendDuration);
+})();
+
